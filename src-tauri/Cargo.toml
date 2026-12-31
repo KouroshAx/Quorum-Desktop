@@ -1,0 +1,81 @@
+[package]
+name = "quorum"
+version = "0.1.21"
+description = "A modern TeamSpeak 3 client"
+edition = "2021"
+
+[lib]
+name = "quorum_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net", "io-util"] }
+futures = "0.3"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+cpal = "0.18"
+audiopus = "0.3.0-rc.0"
+# Pinned to a known commit. tsclientlib is not usefully published on crates.io
+# (the 0.2.0 there dates from 2021), so it is pulled from git.
+tsclientlib = { git = "https://github.com/ReSpeak/tsclientlib", rev = "ee3bc6f45a7137db7793ba5593a321df400d53e5" }
+nnnoiseless = "0.5"
+# Echo cancellation: WebRTC AEC3 as a pure-Rust port (no C++ build needed). Pinned exactly.
+aec3 = "=0.1.8"
+# Screensharing. str0m: WebRTC-style transport (ICE, DTLS, SRTP, RTP), here with its pure-Rust crypto.
+str0m = { version = "0.26", default-features = false, features = ["rust-crypto"] }
+flate2 = "1"
+# TURN over TCP and TLS, for networks that block UDP. Same TLS library and certificate store the HTTP client uses.
+rustls = { version = "0.23", default-features = false, features = ["std", "aws-lc-rs"] }
+rustls-platform-verifier = "0.7"
+if-addrs = "0.15"
+fastrand = "2"
+rayon = "1"
+# Relay (TURN) client: login hashing, and the HTTPS call that gets short-lived Cloudflare credentials.
+rmd5 = { package = "md-5", version = "0.11" }
+hmac = "0.13"
+sha1 = "0.11"
+reqwest = { version = "0.13", features = ["blocking", "json"] }
+base64 = "0.22"
+md5 = "0.7"
+time = "0.3"
+hound = "3"
+tsproto-types = { git = "https://github.com/ReSpeak/tsclientlib", rev = "ee3bc6f45a7137db7793ba5593a321df400d53e5" }
+tsproto-packets = { git = "https://github.com/ReSpeak/tsclientlib", rev = "ee3bc6f45a7137db7793ba5593a321df400d53e5" }
+
+# Development builds are otherwise completely unoptimised, which makes the audio codec, the encryption and
+# the noise suppression far slower than they need to be, and shows up as lag and packet loss.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+
+# Servers now send chat timestamps in milliseconds; the library only understood seconds and
+# rejected every incoming message. This copy of one crate fixes that (see vendor/README.md).
+[patch."https://github.com/ReSpeak/tsclientlib"]
+ts-bookkeeping = { path = "vendor/ts-bookkeeping" }
+tsclientlib = { path = "vendor/tsclientlib" }
+
+# Screensharing on Windows: screen capture, Media Foundation video encoder, per-application audio capture.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Media", "Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_Foundation", "Win32_System_Variant", "Win32_System_Ole", "Win32_Media_DxMediaObjects"] }
+windows-capture = "2.0.1"
+wasapi = "0.27"
+
+[dev-dependencies]
+# A throwaway certificate for the TLS relay test.
+rcgen = "0.14"

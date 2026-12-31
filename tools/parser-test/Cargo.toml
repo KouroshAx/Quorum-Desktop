@@ -1,0 +1,15 @@
+[package]
+name = "parser-test"
+version = "0.1.0"
+edition = "2021"
+
+# Feeds realistic server messages (chat, poke, timestamps in ms...) through the library's own parser,
+# using the same patched copy of ts-bookkeeping as the app. Run:  cargo run --example parse
+[dependencies]
+tsclientlib = { git = "https://github.com/ReSpeak/tsclientlib", rev = "ee3bc6f45a7137db7793ba5593a321df400d53e5" }
+tsproto-types = { git = "https://github.com/ReSpeak/tsclientlib", rev = "ee3bc6f45a7137db7793ba5593a321df400d53e5" }
+tsproto-packets = { git = "https://github.com/ReSpeak/tsclientlib", rev = "ee3bc6f45a7137db7793ba5593a321df400d53e5" }
+
+[patch."https://github.com/ReSpeak/tsclientlib"]
+ts-bookkeeping = { path = "../../src-tauri/vendor/ts-bookkeeping" }
+tsclientlib = { path = "../../src-tauri/vendor/tsclientlib" }
